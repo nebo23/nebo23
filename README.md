@@ -27,8 +27,8 @@ Interested in backend architecture, web security, and shipping products for Arab
 ### Stats
 
 <a href="https://github.com/nebo23">
-  <img height="165" src="https://github-readme-stats.hackclub.dev/api?username=nebo23&show_icons=true&theme=github_dark&hide_border=true&count_private=true" />
-  <img height="165" src="https://github-readme-stats.hackclub.dev/api/top-langs/?username=nebo23&layout=compact&theme=github_dark&hide_border=true&langs_count=6" />
+  <img height="165" src="https://github-readme-stats.hackclub.dev/api?username=nebo23..." />
+  <img height="165" src="..." />
 </a>
 
 ### Reach me
