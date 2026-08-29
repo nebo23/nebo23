@@ -24,12 +24,6 @@ Interested in backend architecture, web security, and shipping products for Arab
 ![Nginx](https://img.shields.io/badge/-Nginx-009639?style=flat-square&logo=nginx&logoColor=white)
 ![Linux](https://img.shields.io/badge/-Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
 
-### Stats
-
-<a href="https://github.com/nebo23">
-  <img height="165" src="https://github-readme-stats.hackclub.dev/api?username=nebo23..." />
-  <img height="165" src="..." />
-</a>
 
 ### Reach me
 
