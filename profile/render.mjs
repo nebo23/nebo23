@@ -1,17 +1,56 @@
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
-import sharp from 'sharp'
 import subset from 'subset-font'
 import * as icons from 'simple-icons'
 import {createRequire} from 'node:module'
 const font=fs.readFileSync(createRequire(import.meta.url).resolve('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2'))
 const user='nebo23', home='https://github.com/'+user
 const response=await fetch('https://api.github.com/graphql',{method:'POST',headers:{Authorization:'Bearer '+process.env.GH_TOKEN},body:JSON.stringify({query:
-'{user(login:"nebo23"){avatarUrl contributionsCollection{totalCommitContributions totalIssueContributions totalPullRequestContributions contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel weekday}}}} repositories(first:100,privacy:PUBLIC,isFork:false,ownerAffiliations:[OWNER],orderBy:{field:PUSHED_AT,direction:DESC}){totalCount nodes{name description pushedAt stargazerCount primaryLanguage{name color} languages(first:50,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}}}'})})
+'{user(login:"nebo23"){contributionsCollection{totalCommitContributions totalIssueContributions totalPullRequestContributions contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel weekday}}}} repositories(first:100,privacy:PUBLIC,isFork:false,ownerAffiliations:[OWNER],orderBy:{field:PUSHED_AT,direction:DESC}){totalCount nodes{name description pushedAt stargazerCount primaryLanguage{name color} languages(first:50,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}}}'})})
 const result=await response.json()
 if(result.errors)throw Error(result.errors[0].message)
-const {avatarUrl,contributionsCollection:c,repositories:r}=result.data.user
-const pixels=await sharp(Buffer.from(await (await fetch(avatarUrl)).arrayBuffer())).resize(40,40).removeAlpha().greyscale().normalise().raw().toBuffer()
+const {contributionsCollection:c,repositories:r}=result.data.user
+// Quantized portrait. Zero is the background, 1 through 6 are luminance levels.
+const pixels=`0000000000000000004244500000000000000000
+0000000000000042221111222340000000000000
+0000000000004111111111111111300000000000
+0000000000041111111111111111130000000000
+0000000000311111111111111111113000000000
+0000000003111111111111111111112000000000
+0000000002111111111111111111111300000000
+0000000031111111112211111111111100000000
+0000000031111123344444433311111130000000
+0000000021113345444444444432111130000000
+0000000021134444444444444334421120000000
+0000000021244444444444443334441120000000
+0000000021344444444444444334442120000000
+0000000021444454444444444444443120000000
+0000000021543222223444322222344120000000
+0000000031431111111343211111133130000000
+0000000041111554321111111344541140000000
+0000000021111566531111111345651140000000
+0000000021111466531111111345641130000000
+0000000021111466531111111445641130000000
+0000000041111365531131111445631140000000
+0000000002111255532453111445621200000000
+0000000003321255534555311444323300000000
+0000000004433223324433421222334400000000
+0000000005444432221222122334444500000000
+0000000005444444433211223444444500000000
+0000000000444455444323344444444000000000
+0000000000544454443333334444445000000000
+0000000000044443222211222244440000000000
+0000000000044443344333333334440000000000
+0000000000054444332222223334340000000000
+0000000000053444321111122334350000000000
+0000000000053444433322333343350000000000
+0000000000054334444444444433350000000000
+0000000000054323333333333323350000000000
+0000000000054432221111122223350000000000
+0000000000434433211111112233435000000000
+0000000053114443321111112234311400000000
+0000005311111233322111122222111224600000
+0000431122111111111111111111111221235000`.replaceAll("\n", "")
 const projects=['tracking_sys','Gymak','vboard','login'].map(name=>r.nodes.find(p=>p.name===name)).filter(Boolean)
 for(const repo of r.nodes)if(projects.length<4&&!projects.includes(repo))projects.push(repo)
 const bytes=new Map()
@@ -50,8 +89,8 @@ const wrap=s=>url?'<a href="'+url+'">'+s+'</a>':s
 if(dark)readme+=wrap('<picture><source media="(prefers-color-scheme: light)" srcset="'+path+'light.svg"><img width="'+width+'%" alt="'+esc(alt)+'" src="'+path+'dark.svg"></picture>')+(end?'\n\n':' ')
 html+=wrap('<img width="'+width+'%" src="cards/'+id+'-'+mode+'.svg">')+(end?'<br>':' ')
 }
-const tones=(dark?'24100F 470F10 781116 B7181C E93438 FF7773 FFC9BA':'F1E2DD F9BBB3 F28076 E94140 BE1217 850D13 46090B').split(' ')
-let hero=times(1600,i=>{const x=i%40,y=Math.floor(i/40),v=pixels[i];return anim(box(40+8.5*x,40+8.5*y,7.4,7.4,'#'+tones[Math.round((255-v)*6/255)],1.4),14*(x+y))})
+const tones=(dark?'24100F 4B0D12 85121A C6262D F95854 FF9C88 FFE1C8':'F1E2DD F9BBB3 F28076 E94140 BE1217 850D13 46090B').split(' ')
+let hero=times(1600,i=>{const x=i%40,y=Math.floor(i/40),v=pixels[i];return anim(box(40+8.5*x,40+8.5*y,7.4,7.4,'#'+tones[v==='0'?0:dark?Number(v):7-Number(v)],1.4),14*(x+y))})
 const letters=[[17,25,25,21,19,19,17],[14,17,17,31,17,17,17],[30,17,17,30,17,17,30],[31,4,4,4,4,4,31],[16,16,16,16,16,16,31]]
 hero+=text(448,80,'@nebo23  /  Nabil Ahmed',24,muted)
 hero+=times(203,i=>{const x=i%29,y=Math.floor(i/29),on=x%6<5&&(letters[Math.floor(x/6)][y]&(16>>(x%6))),tile=color=>box(448+x*26.8,114+y*26.8,23,23,color,4);return tile(q[(i*293%97)%7<2?1:0])+ (on?anim(tile(q[4]),500+48*x,'glow'):'')})
