@@ -67,6 +67,7 @@ const links=[['Instagram','https://instagram.com/znabilx','Instagram'],['GitHub'
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const times=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 fs.mkdirSync('cards',{recursive:true})
+for(const mode of ['dark','light'])fs.rmSync('cards/header-'+mode+'.svg',{force:true})
 let readme='',preview=''
 for(const dark of [true,false]){
 const mode=dark?'dark':'light'
@@ -94,7 +95,7 @@ let hero=times(1600,i=>{const x=i%40,y=Math.floor(i/40),v=pixels[i];return anim(
 const letters=[[17,25,25,21,19,19,17],[14,17,17,31,17,17,17],[30,17,17,30,17,17,30],[31,4,4,4,4,4,31],[16,16,16,16,16,16,31]]
 hero+=text(448,80,'@nebo23  /  Nabil Ahmed',24,muted)
 hero+=times(203,i=>{const x=i%29,y=Math.floor(i/29),on=x%6<5&&(letters[Math.floor(x/6)][y]&(16>>(x%6))),tile=color=>box(448+x*26.8,114+y*26.8,23,23,color,4);return tile(q[(i*293%97)%7<2?1:0])+ (on?anim(tile(q[4]),500+48*x,'glow'):'')})
-await card('header',1280,420,hero+anim(text(448,357,'Full-stack developer',30)+text(1220,357,'Egypt',26,muted,'end'),1400),'Nabil Ahmed | Full-stack developer in Egypt')
+await card('portrait',1280,420,hero+anim(text(448,357,'Full-stack developer',30)+text(1220,357,'Egypt',26,muted,'end'),1400),'Nabil Ahmed | Full-stack developer in Egypt')
 const messages=['Build social analytics and revenue attribution','Explore backend architecture and web security','Track workouts with Gymak','Make AI education accessible in Arabic with Ghawy']
 await card('about',1280,344,title('git log --graph')+times(4,i=>{const y=118+i*59,m=messages[i];return anim((i?box(48,y-65,4,59,q[2]):'')+box(41,y-17,18,18,q[4])+text(85,y,createHash('sha1').update(m).digest('hex').slice(0,7),23,q[4])+text(213,y,(i?'':'(HEAD -> main) ')+m,23)+text(1230,y,['2026-12-15','2026-12-11','2026-12','2026'][i],21,muted,'end'),380*i,'drop')}),messages.join(' / '))
 const stack=['Python','FastAPI','PostgreSQL','React','Docker','Nginx','Linux','Git']
