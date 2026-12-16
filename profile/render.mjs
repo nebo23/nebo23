@@ -24,7 +24,7 @@ const cal=c.contributionCalendar,days=cal.weeks.flatMap(w=>w.contributionDays)
 let best=[],run=[]
 for(const d of days){if(d.contributionCount)run.push(d);else run=[];if(run.length>best.length)best=run.slice()}
 if(!days.at(-1).contributionCount)for(let i=days.length-2;i>=0&&days[i].contributionCount;i--)run.unshift(days[i])
-const links=[['Instagram','https://instagram.com/znabilx','Instagram'],['GitHub',home,'Github'],['Ghawy','https://ghawy.ai','Globe'],['Projects',home+'?tab=repositories','Git']]
+const links=[['Instagram','https://instagram.com/znabilx','Instagram'],['GitHub',home,'Github'],['Ghawy','https://ghawy.ai','Globe'],['LinkedIn','https://www.linkedin.com/in/nabilahmedx/','Linkedin']]
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const times=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 fs.mkdirSync('cards',{recursive:true})
@@ -36,7 +36,7 @@ const text=(x,y,v,size=24,color=ink,anchor='start')=>'<text x="'+x+'" y="'+y+'" 
 const box=(x,y,w,h,color,r=3)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+color+'"/>'
 const anim=(html,delay=0,type='pop')=>'<g style="animation-name:'+type+';animation-delay:'+delay+'ms">'+html+'</g>'
 const title=v=>box(40,37,15,15,q[3])+text(70,55,v,26)
-const icon=(id,x,y,size)=>'<g transform="translate('+x+' '+y+') scale('+size/24+')" fill="'+q[4]+'">'+(icons['si'+id]?'<path d="'+icons['si'+id].path+'"/>':'<path fill="none" stroke="'+q[4]+'" d="M2 12h20M12 2a10 10 0 1 0 .01 0M12 2q-9 10 0 20q9-10 0-20"/>')+'</g>'
+const icon=(id,x,y,size)=>'<g transform="translate('+x+' '+y+') scale('+size/24+')" fill="'+q[4]+'">'+(id==='Linkedin'?'<path d="M2 8h4v14H2zM4 1a2.4 2.4 0 1 0 .01 4.8A2.4 2.4 0 0 0 4 1M9 8h4v2q2-3 5-2.4Q22 8 22 14v8h-4v-8q0-3-2-3t-3 3v8H9z"/>':icons['si'+id]?'<path d="'+icons['si'+id].path+'"/>':'<path fill="none" stroke="'+q[4]+'" d="M2 12h20M12 2a10 10 0 1 0 .01 0M12 2q-9 10 0 20q9-10 0-20"/>')+'</g>'
 let html=''
 async function card(id,w,h,body,alt,url='',end=true){
 const chars=body.replace(/<[^>]*>/g,'').replaceAll('&amp;','&').replaceAll('&gt;','>').replaceAll('&lt;','<')
