@@ -3,6 +3,25 @@ import {createHash} from 'node:crypto'
 import subset from 'subset-font'
 import * as icons from 'simple-icons'
 import {createRequire} from 'node:module'
+import sharp from 'sharp'
+// Preserve the multicolour Devicon artwork inside the SVG for offline rendering.
+const savedStack='cards/ruby-stack-dark.svg'
+const cachedLogos=fs.existsSync(savedStack)?[...fs.readFileSync(savedStack,'utf8').matchAll(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g)].map(m=>m[1]):[]
+const artwork=['python','postgresql','linux']
+const logos=cachedLogos.length===3?cachedLogos:await Promise.all(artwork.map(async name=>{
+  const url='https://raw.githubusercontent.com/devicons/devicon/v2.16.0/icons/'+name+'/'+name+'-original.svg'
+  const image=await fetch(url)
+  if(!image.ok)throw Error(name+' logo: '+image.status)
+  return (await sharp(Buffer.from(await image.arrayBuffer()),{density:240}).resize(192,192,{fit:'contain',background:'#00000000'}).png().toBuffer()).toString('base64')
+}))
+function brand(i,x){
+  const j=[0,2,6].indexOf(i)
+  if(j>=0)return '<image x="'+(x+40)+'" y="106" width="56" height="56" href="data:image/png;base64,'+logos[j]+'"/>'
+  const logo=icons['si'+['Python','Fastapi','Postgresql','React','Docker','Nginx','Linux','Git'][i]]
+  const path='<path fill="#'+logo.hex+'" d="'+logo.path+'"/>'
+  const base=i===1?'<circle cx="12" cy="12" r="11" fill="white"/>':i===5?'<rect x="5" y="4" width="14" height="16" fill="white"/>':''
+  return '<g transform="translate('+(x+42)+' 108) scale(2.1667)">'+base+path+'</g>'
+}
 const font=fs.readFileSync(createRequire(import.meta.url).resolve('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2'))
 const user='nebo23', home='https://github.com/'+user
 const response=await fetch('https://api.github.com/graphql',{method:'POST',headers:{Authorization:'Bearer '+process.env.GH_TOKEN},body:JSON.stringify({query:
@@ -71,7 +90,7 @@ for(const mode of ['dark','light'])fs.rmSync('cards/header-'+mode+'.svg',{force:
 let readme='',preview=''
 for(const dark of [true,false]){
 const mode=dark?'dark':'light'
-const [bg,edge,ink,muted,...q]=(dark?'0D141E 263343 E6EDF5 98ACBF 172433 20394D 286B84 38BDF8 5EEAD4':'F8FBFE D5E1EB 102438 51677C E7EFF5 CBE1EE 75BCD5 087DB4 087567').split(' ').map(x=>'#'+x)
+const [bg,edge,ink,muted,...q]=(dark?'140A0B 2E1A1C FBF3EC A98F8B 24100F 5A0D12 9A1218 E1141A FF5A5E':'FBF3EC EAD3CC 1E0B0C 7A5E5A F1E2DD F7C6BF F08A80 E1141A 9A0B10').split(' ').map(x=>'#'+x)
 const text=(x,y,v,size=24,color=ink,anchor='start')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'">'+esc(v)+'</text>'
 const box=(x,y,w,h,color,r=3)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+color+'"/>'
 const anim=(html,delay=0,type='pop')=>'<g style="animation-name:'+type+';animation-delay:'+delay+'ms">'+html+'</g>'
@@ -83,7 +102,8 @@ const chars=body.replace(/<[^>]*>/g,'').replaceAll('&amp;','&').replaceAll('&gt;
 const data=await subset(font,chars,{targetFormat:'woff2'})
 const style='@font-face{font-family:JB;src:url(data:font/woff2;base64,'+data.toString('base64')+') format("woff2")}text{font-family:JB,monospace}g[style]{transform-box:fill-box;transform-origin:center;animation-duration:12s;animation-iteration-count:infinite;animation-fill-mode:backwards}@keyframes pop{0%,94%,100%{opacity:0;transform:scale(.2)}4%,85%{opacity:1;transform:scale(1)}}@keyframes flip{0%,95%,100%{opacity:0;transform:scaleX(0)}6%,86%{opacity:1;transform:scaleX(1)}}@keyframes drop{0%,95%,100%{opacity:0;transform:translateY(-32px)}4%,85%{opacity:1;transform:translateY(0)}}@keyframes glow{0%,94%,100%{opacity:0}5%,86%{opacity:1}12%{filter:brightness(1.8)}18%{filter:brightness(1)}}@media(prefers-reduced-motion:reduce){g[style]{animation:none!important}}'
 fs.rmSync('cards/'+id+'-'+mode+'.svg',{force:true})
-id='ocean-'+id
+fs.rmSync('cards/ocean-'+id+'-'+mode+'.svg',{force:true})
+id='ruby-'+id
 const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><title>'+esc(alt)+'</title><style>'+style+'</style><rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'" rx="24" fill="'+bg+'" stroke="'+edge+'" stroke-width="2"/>'+body+'</svg>'
 fs.writeFileSync('cards/'+id+'-'+mode+'.svg',svg)
 const width=w===1280?100:w===630?49:23
@@ -92,7 +112,7 @@ const wrap=s=>url?'<a href="'+url+'">'+s+'</a>':s
 if(dark)readme+=wrap('<picture><source media="(prefers-color-scheme: light)" srcset="'+path+'light.svg"><img width="'+width+'%" alt="'+esc(alt)+'" src="'+path+'dark.svg"></picture>')+(end?'\n\n':' ')
 html+=wrap('<img width="'+width+'%" src="cards/'+id+'-'+mode+'.svg">')+(end?'<br>':' ')
 }
-const tones=(dark?'172433 20354E 295278 3389AA 50BFCB 96E8DB E0FFF6':'E7EFF5 C4F4EA 72D4C8 38ACB1 247896 144569 0C223C').split(' ')
+const tones=(dark?'24100F 4B0D12 85121A C6262D F95854 FF9C88 FFE1C8':'F1E2DD F9BBB3 F28076 E94140 BE1217 850D13 46090B').split(' ')
 let hero=times(1600,i=>{const x=i%40,y=Math.floor(i/40),v=pixels[i];return anim(box(40+8.5*x,40+8.5*y,7.4,7.4,'#'+tones[v==='0'?0:dark?Number(v):7-Number(v)],1.4),14*(x+y))})
 const letters=[[17,25,25,21,19,19,17],[14,17,17,31,17,17,17],[30,17,17,30,17,17,30],[31,4,4,4,4,4,31],[16,16,16,16,16,16,31]]
 hero+=text(448,80,'@nebo23  /  Nabil Ahmed',24,muted)
@@ -101,7 +121,7 @@ await card('portrait',1280,420,hero+anim(text(448,357,'Full-stack developer',30)
 const messages=['Build social analytics and revenue attribution','Explore backend architecture and web security','Track workouts with Gymak','Make AI education accessible in Arabic with Ghawy']
 await card('about',1280,344,title('git log --graph')+times(4,i=>{const y=118+i*59,m=messages[i];return anim((i?box(48,y-65,4,59,q[2]):'')+box(41,y-17,18,18,q[4])+text(85,y,createHash('sha1').update(m).digest('hex').slice(0,7),23,q[4])+text(213,y,(i?'':'(HEAD -> main) ')+m,23)+text(1230,y,['2026-12-15','2026-12-11','2026-12','2026'][i],21,muted,'end'),380*i,'drop')}),messages.join(' / '))
 const stack=['Python','FastAPI','PostgreSQL','React','Docker','Nginx','Linux','Git']
-await card('stack',1280,261,title('Tech stack')+times(8,i=>{const x=40+i*152;return anim(box(x,89,136,136,q[0],14)+icon(['Python','Fastapi','Postgresql','React','Docker','Nginx','Linux','Git'][i],x+43,110,50)+text(x+68,201,stack[i],19,ink,'middle'),190*i,'flip')}),stack.join(', '))
+await card('stack',1280,261,title('Tech stack')+times(8,i=>{const x=40+i*152;return anim(box(x,89,136,136,dark?'#21191C':'#FFFFFF',14)+brand(i,x)+text(x+68,201,stack[i],19,ink,'middle'),190*i,'flip')}),stack.join(', '))
 const stats=[c.totalCommitContributions,c.totalPullRequestContributions,c.totalIssueContributions,r.nodes.reduce((a,b)=>a+b.stargazerCount,0),r.totalCount],labels=['Commits','PRs','Issues','Stars','Repos']
 await card('stats',630,420,title('GitHub stats')+text(40,90,'12 months / stars and repos all-time',20,muted)+times(5,i=>{const n=Math.ceil(10*Math.log1p(stats[i])/Math.log1p(Math.max(...stats))),x=90+112*i;return times(10,j=>box(x-34,329-j*20,68,16,q[0])+(j<n?anim(box(x-34,329-j*20,68,16,q[2+Math.floor(j/4)]),i*135+j*105,'drop'):''))+anim(text(x,332-n*20,stats[i],25,ink,'middle'),n*105+i*135)+text(x,385,labels[i],20,muted,'middle')}),stats.map((v,i)=>labels[i]+' '+v).join(', '),'',false)
 const colors=[q[3],q[4],dark?'#B39AFB':'#7654C4','#D7A843',muted,ink],cells=percent.flatMap(([,n],i)=>Array(n).fill(colors[i]))
@@ -127,7 +147,7 @@ cal.weeks.forEach((w,x)=>{
   }
 })
 ;['Mon','Wed','Fri'].forEach((s,i)=>grid+=text(38,top+36+42*i,s,19,muted))
-grid+=box(40,316,1200,1,edge)+text(40,363,'Current',21,muted)+text(152,364,run.length+' days',26,q[4])+text(40,396,range(run),18,muted)+text(406,363,'Longest',21,muted)+text(518,364,best.length+' days',26,q[4])+text(406,396,range(best),18,muted)
+grid+=box(40,316,1200,1,edge)+text(40,363,'Current',21,muted)+text(152,364,run.length+' days',26,dark?greens[4]:greens[3])+text(40,396,range(run),18,muted)+text(406,363,'Longest',21,muted)+text(518,364,best.length+' days',26,dark?greens[4]:greens[3])+text(406,396,range(best),18,muted)
 grid+=text(992,364,'Less',19,muted)+times(5,i=>box(1054+i*23,348,18,18,greens[i],4))+text(1180,364,'More',19,muted)
 await card('streak',1280,432,grid,'Contributions '+cal.totalContributions+', current streak '+run.length+', longest '+best.length)
 await card('projects',1280,92,title('Selected projects')+anim(times(8,i=>box(1012+28*i,34,21,21,q[1+i%4])),200),'Selected projects')
