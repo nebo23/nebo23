@@ -1,30 +1,20 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="dark_mode.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="light_mode.svg" />
-  <img alt="nebo23's GitHub profile" src="dark_mode.svg" />
-</picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg"><img width="100%" alt="Nabil Ahmed | Full-stack developer in Egypt" src="profile/cards/header-dark.svg"></picture>
 
----
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/about-light.svg"><img width="100%" alt="Build social analytics and revenue attribution / Explore backend architecture and web security / Track workouts with Gymak / Make AI education accessible in Arabic with Ghawy" src="profile/cards/about-dark.svg"></picture>
 
-### About
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg"><img width="100%" alt="Python, FastAPI, PostgreSQL, React, Docker, Nginx, Linux, Git" src="profile/cards/stack-dark.svg"></picture>
 
-Self-taught full-stack developer from Egypt 🇪🇬  
-Building **[Ghawy](https://ghawy.ai)** — Arabic AI education platform  
-Building **Gymak** — fitness tracking app (FastAPI + React Native)  
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg"><img width="49%" alt="Commits 906, PRs 75, Issues 0, Stars 0, Repos 5" src="profile/cards/stats-dark.svg"></picture> <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg"><img width="49%" alt="Python 73%, TypeScript 25%, JavaScript 2%" src="profile/cards/languages-dark.svg"></picture>
 
-Interested in backend architecture, web security, and shipping products for Arabic-speaking users.
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg"><img width="100%" alt="Contributions 986, current streak 6, longest 7" src="profile/cards/streak-dark.svg"></picture>
 
-### Stack
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/projects-light.svg"><img width="100%" alt="Selected projects" src="profile/cards/projects-dark.svg"></picture>
 
-![Python](https://img.shields.io/badge/-Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/-PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![React Native](https://img.shields.io/badge/-React_Native-61DAFB?style=flat-square&logo=react&logoColor=black)
-![Docker](https://img.shields.io/badge/-Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Nginx](https://img.shields.io/badge/-Nginx-009639?style=flat-square&logo=nginx&logoColor=white)
-![Linux](https://img.shields.io/badge/-Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
+<a href="https://github.com/nebo23/tracking_sys"><picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/project0-light.svg"><img width="49%" alt="tracking_sys | Connect social activity to leads and sales." src="profile/cards/project0-dark.svg"></picture></a> <a href="https://github.com/nebo23/Gymak"><picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/project1-light.svg"><img width="49%" alt="Gymak | Log workouts and track strength over time." src="profile/cards/project1-dark.svg"></picture></a>
 
+<a href="https://github.com/nebo23/vboard"><picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/project2-light.svg"><img width="49%" alt="vboard | Explore the source code for vboard." src="profile/cards/project2-dark.svg"></picture></a> <a href="https://github.com/nebo23/login"><picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/project3-light.svg"><img width="49%" alt="login | Explore the source code for login." src="profile/cards/project3-dark.svg"></picture></a>
 
-### Reach me
+<a href="https://instagram.com/znabilx"><picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/link0-light.svg"><img width="23%" alt="Instagram" src="profile/cards/link0-dark.svg"></picture></a> <a href="https://github.com/nebo23"><picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/link1-light.svg"><img width="23%" alt="GitHub" src="profile/cards/link1-dark.svg"></picture></a> <a href="https://ghawy.ai"><picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/link2-light.svg"><img width="23%" alt="Ghawy" src="profile/cards/link2-dark.svg"></picture></a> <a href="https://github.com/nebo23?tab=repositories"><picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/link3-light.svg"><img width="23%" alt="Projects" src="profile/cards/link3-dark.svg"></picture></a>
 
-[![Instagram](https://img.shields.io/badge/-nabil.ahmed__1-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/nabil.ahmed_1)
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/footer-light.svg"><img width="100%" alt="Git push origin main. Everything up-to-date." src="profile/cards/footer-dark.svg"></picture>
+
