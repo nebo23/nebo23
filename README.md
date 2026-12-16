@@ -8,13 +8,15 @@
 
 <a href="https://github.com/nebo23/Gymak"><picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-project2-light.svg"><img width="49%" alt="Gymak | Log sets and weights. Compare lifts across workouts." src="profile/cards/studio-project2-dark.svg"></picture></a> <a href="https://github.com/nebo23/nebo23"><picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-project3-light.svg"><img width="49%" alt="Profile engine | Turn GitHub activity into animated SVG cards that refresh daily." src="profile/cards/studio-project3-dark.svg"></picture></a>
 
+<a href="https://www.youtube.com/@nabil.ahmed1"><img width="100%" src="profile/cards/channel.webp" alt="Watch Nabil Ahmed on YouTube"></a>
+
 <a href="https://ghawy.ai"><picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-about-light.svg"><img width="100%" alt="Explore Ghawy, an Arabic platform for AI and automation." src="profile/cards/studio-about-dark.svg"></picture></a>
 
 <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-brand-stack-light.svg"><img width="100%" alt="Python, FastAPI, PostgreSQL, React, Docker, Nginx, Linux, Git" src="profile/cards/studio-brand-stack-dark.svg"></picture>
 
-<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-stats-light.svg"><img width="49%" alt="Commits 914, PRs 75, Issues 0, Stars 0, Repos 5" src="profile/cards/studio-stats-dark.svg"></picture> <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-languages-light.svg"><img width="49%" alt="Python 73%, TypeScript 25%, JavaScript 2%" src="profile/cards/studio-languages-dark.svg"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-stats-light.svg"><img width="49%" alt="Commits 916, PRs 75, Issues 0, Stars 0, Repos 5" src="profile/cards/studio-stats-dark.svg"></picture> <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-languages-light.svg"><img width="49%" alt="Python 73%, TypeScript 25%, JavaScript 2%" src="profile/cards/studio-languages-dark.svg"></picture>
 
-<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-streak-light.svg"><img width="100%" alt="Contributions 994, current streak 6, longest 7" src="profile/cards/studio-streak-dark.svg"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-streak-light.svg"><img width="100%" alt="Contributions 996, current streak 6, longest 7" src="profile/cards/studio-streak-dark.svg"></picture>
 
 <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-footer-light.svg"><img width="100%" alt="Git push origin main. Everything up-to-date." src="profile/cards/studio-footer-dark.svg"></picture>
 
