@@ -91,15 +91,15 @@ fs.mkdirSync('cards',{recursive:true})
 for(const mode of ['dark','light'])fs.rmSync('cards/header-'+mode+'.svg',{force:true})
 // Render the channel artwork once for both themes at twice the display resolution.
 import sharp from 'sharp'
+fs.rmSync('cards/channel.webp',{force:true})
 const overlay=Buffer.from(`<svg width="2560" height="480" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="shade"><stop stop-color="#08070D"/><stop offset=".38" stop-color="#08070D" stop-opacity="0.08"/><stop offset=".65" stop-color="#08070D" stop-opacity="0"/><stop offset="1" stop-color="#08070D" stop-opacity=".9"/></linearGradient></defs>
 <rect width="2560" height="480" fill="url(#shade)"/>
-<rect x="84" y="118" width="112" height="78" rx="21" fill="#ff0033"/><path d="M128 135L166 157L128 179Z" fill="white"/>
-<g fill="white" font-family="DejaVu Sans,sans-serif"><text x="220" y="180" font-size="62" font-weight="bold">YouTube</text><text x="80" y="309" font-size="74" font-weight="bold">@nabil.ahmed1</text>
+<g fill="white" font-family="DejaVu Sans,sans-serif">
 <rect x="2014" y="183" width="466" height="112" rx="56" fill="#110F13" stroke="#FCF4F2" stroke-width="3"/>
 <text x="2072" y="257" font-size="48">View channel</text><path d="M2406 254L2436 224M2406 224H2436V254" fill="none" stroke="#ff626a" stroke-width="7"/></g></svg>`)
 const mask=Buffer.from('<svg width="2560" height="480" xmlns="http://www.w3.org/2000/svg"><rect width="2560" height="480" rx="48" fill="white"/></svg>')
-await sharp('../youtube_banner_full_bleed_2560x1440.png').extract({left:0,top:442,width:2560,height:480}).composite([{input:overlay},{input:mask,blend:'dest-in'}]).webp({quality:93}).toFile('cards/channel.webp')
+await sharp('../youtube_banner_full_bleed_2560x1440.png').extract({left:0,top:442,width:2560,height:480}).composite([{input:overlay},{input:mask,blend:'dest-in'}]).webp({quality:93}).toFile('cards/channel-art.webp')
 let readme='',preview=''
 for(const dark of [true,false]){
 const mode=dark?'dark':'light'
@@ -161,8 +161,8 @@ for(const [i,p] of projects.entries()){
   const body='<g transform="translate(34 31)">'+illustration(p.name)+'</g>'+text(193,63,'0'+(i+1)+' / '+kind,21,accent)+text(193,111,name,33)+arrow(568,43)+text(36,186,a,24)+text(36,221,b,24)+box(36,249,558,1,edge)+box(37,278,14,14,p.primaryLanguage?.color||accent,7)+text(65,291,tools,21,muted)+text(590,291,'/'+p.name,19,muted,'end')
   await card('project'+i,630,320,body,name+' | '+a+' '+b,home+'/'+p.name,i%2===1)
 }
-if(dark)readme+='<a href="https://www.youtube.com/@nabil.ahmed1"><img width="100%" src="profile/cards/channel.webp" alt="Watch Nabil Ahmed on YouTube"></a>\n\n'
-html+='<img width="100%" src="cards/channel.webp"><br>'
+if(dark)readme+='<a href="https://www.youtube.com/@nabil.ahmed1"><img width="100%" src="profile/cards/channel-art.webp" alt="Watch Nabil Ahmed on YouTube"></a>\n\n'
+html+='<img width="100%" src="cards/channel-art.webp"><br>'
 await card('about',1280,221,title('Beyond the code')+text(1232,54,'ghawy.ai',23,accent,'end')+text(40,116,'I build learning tools for Arabic speakers.',30)+text(40,172,'Ghawy teaches AI and automation in Arabic through hands-on lessons.',26,muted)+arrow(1208,147),'Explore Ghawy, an Arabic platform for AI and automation.', 'https://ghawy.ai')
 const stack=['Python','FastAPI','PostgreSQL','React','Docker','Nginx','Linux','Git']
 await card('stack',1280,261,title('Tech stack')+times(8,i=>{const x=40+i*152;return anim(box(x,89,136,136,dark?'#21191C':'#FFFFFF',14)+brand(i,x)+text(x+68,201,stack[i],19,ink,'middle'),190*i,'flip')}),stack.join(', '))
