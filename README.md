@@ -14,7 +14,7 @@
 
 <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-refined-brand-stack-light.svg"><img width="100%" alt="Python, FastAPI, PostgreSQL, React, Docker, Nginx, Linux, Git" src="profile/cards/studio-refined-brand-stack-dark.svg"></picture>
 
-<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-stats-light.svg"><img width="49%" alt="Commits 59, PRs 0, Issues 0, Stars 0, Repos 4" src="profile/cards/studio-stats-dark.svg"></picture> <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-languages-light.svg"><img width="49%" alt="Python 75%, TypeScript 22%, HTML 1%, JavaScript 2%" src="profile/cards/studio-languages-dark.svg"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-stats-light.svg"><img width="49%" alt="Commits 59, PRs 0, Issues 0, Stars 0, Repos 4" src="profile/cards/studio-stats-dark.svg"></picture> <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-languages-light.svg"><img width="49%" alt="Python 74%, TypeScript 22%, JavaScript 2%, HTML 2%" src="profile/cards/studio-languages-dark.svg"></picture>
 
 <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/studio-streak-light.svg"><img width="100%" alt="Contributions 63, current streak 1, longest 5" src="profile/cards/studio-streak-dark.svg"></picture>
 
