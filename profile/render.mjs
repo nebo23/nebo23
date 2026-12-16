@@ -71,7 +71,7 @@ for(const mode of ['dark','light'])fs.rmSync('cards/header-'+mode+'.svg',{force:
 let readme='',preview=''
 for(const dark of [true,false]){
 const mode=dark?'dark':'light'
-const [bg,edge,ink,muted,...q]=(dark?'140A0B 2E1A1C FBF3EC A98F8B 24100F 5A0D12 9A1218 E1141A FF5A5E':'FBF3EC EAD3CC 1E0B0C 7A5E5A F1E2DD F7C6BF F08A80 E1141A 9A0B10').split(' ').map(x=>'#'+x)
+const [bg,edge,ink,muted,...q]=(dark?'0D141E 263343 E6EDF5 98ACBF 172433 20394D 286B84 38BDF8 5EEAD4':'F8FBFE D5E1EB 102438 51677C E7EFF5 CBE1EE 75BCD5 087DB4 087567').split(' ').map(x=>'#'+x)
 const text=(x,y,v,size=24,color=ink,anchor='start')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'">'+esc(v)+'</text>'
 const box=(x,y,w,h,color,r=3)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+color+'"/>'
 const anim=(html,delay=0,type='pop')=>'<g style="animation-name:'+type+';animation-delay:'+delay+'ms">'+html+'</g>'
@@ -82,6 +82,8 @@ async function card(id,w,h,body,alt,url='',end=true){
 const chars=body.replace(/<[^>]*>/g,'').replaceAll('&amp;','&').replaceAll('&gt;','>').replaceAll('&lt;','<')
 const data=await subset(font,chars,{targetFormat:'woff2'})
 const style='@font-face{font-family:JB;src:url(data:font/woff2;base64,'+data.toString('base64')+') format("woff2")}text{font-family:JB,monospace}g[style]{transform-box:fill-box;transform-origin:center;animation-duration:12s;animation-iteration-count:infinite;animation-fill-mode:backwards}@keyframes pop{0%,94%,100%{opacity:0;transform:scale(.2)}4%,85%{opacity:1;transform:scale(1)}}@keyframes flip{0%,95%,100%{opacity:0;transform:scaleX(0)}6%,86%{opacity:1;transform:scaleX(1)}}@keyframes drop{0%,95%,100%{opacity:0;transform:translateY(-32px)}4%,85%{opacity:1;transform:translateY(0)}}@keyframes glow{0%,94%,100%{opacity:0}5%,86%{opacity:1}12%{filter:brightness(1.8)}18%{filter:brightness(1)}}@media(prefers-reduced-motion:reduce){g[style]{animation:none!important}}'
+fs.rmSync('cards/'+id+'-'+mode+'.svg',{force:true})
+id='ocean-'+id
 const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><title>'+esc(alt)+'</title><style>'+style+'</style><rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'" rx="24" fill="'+bg+'" stroke="'+edge+'" stroke-width="2"/>'+body+'</svg>'
 fs.writeFileSync('cards/'+id+'-'+mode+'.svg',svg)
 const width=w===1280?100:w===630?49:23
@@ -90,7 +92,7 @@ const wrap=s=>url?'<a href="'+url+'">'+s+'</a>':s
 if(dark)readme+=wrap('<picture><source media="(prefers-color-scheme: light)" srcset="'+path+'light.svg"><img width="'+width+'%" alt="'+esc(alt)+'" src="'+path+'dark.svg"></picture>')+(end?'\n\n':' ')
 html+=wrap('<img width="'+width+'%" src="cards/'+id+'-'+mode+'.svg">')+(end?'<br>':' ')
 }
-const tones=(dark?'24100F 4B0D12 85121A C6262D F95854 FF9C88 FFE1C8':'F1E2DD F9BBB3 F28076 E94140 BE1217 850D13 46090B').split(' ')
+const tones=(dark?'172433 20354E 295278 3389AA 50BFCB 96E8DB E0FFF6':'E7EFF5 C4F4EA 72D4C8 38ACB1 247896 144569 0C223C').split(' ')
 let hero=times(1600,i=>{const x=i%40,y=Math.floor(i/40),v=pixels[i];return anim(box(40+8.5*x,40+8.5*y,7.4,7.4,'#'+tones[v==='0'?0:dark?Number(v):7-Number(v)],1.4),14*(x+y))})
 const letters=[[17,25,25,21,19,19,17],[14,17,17,31,17,17,17],[30,17,17,30,17,17,30],[31,4,4,4,4,4,31],[16,16,16,16,16,16,31]]
 hero+=text(448,80,'@nebo23  /  Nabil Ahmed',24,muted)
@@ -102,12 +104,32 @@ const stack=['Python','FastAPI','PostgreSQL','React','Docker','Nginx','Linux','G
 await card('stack',1280,261,title('Tech stack')+times(8,i=>{const x=40+i*152;return anim(box(x,89,136,136,q[0],14)+icon(['Python','Fastapi','Postgresql','React','Docker','Nginx','Linux','Git'][i],x+43,110,50)+text(x+68,201,stack[i],19,ink,'middle'),190*i,'flip')}),stack.join(', '))
 const stats=[c.totalCommitContributions,c.totalPullRequestContributions,c.totalIssueContributions,r.nodes.reduce((a,b)=>a+b.stargazerCount,0),r.totalCount],labels=['Commits','PRs','Issues','Stars','Repos']
 await card('stats',630,420,title('GitHub stats')+text(40,90,'12 months / stars and repos all-time',20,muted)+times(5,i=>{const n=Math.ceil(10*Math.log1p(stats[i])/Math.log1p(Math.max(...stats))),x=90+112*i;return times(10,j=>box(x-34,329-j*20,68,16,q[0])+(j<n?anim(box(x-34,329-j*20,68,16,q[2+Math.floor(j/4)]),i*135+j*105,'drop'):''))+anim(text(x,332-n*20,stats[i],25,ink,'middle'),n*105+i*135)+text(x,385,labels[i],20,muted,'middle')}),stats.map((v,i)=>labels[i]+' '+v).join(', '),'',false)
-const colors=[q[4],q[3],q[2],dark?'#FFAC98':'#EB8472',muted,ink],cells=percent.flatMap(([,n],i)=>Array(n).fill(colors[i]))
+const colors=[q[3],q[4],dark?'#B39AFB':'#7654C4','#D7A843',muted,ink],cells=percent.flatMap(([,n],i)=>Array(n).fill(colors[i]))
 await card('languages',630,420,title('Languages')+times(100,i=>anim(box(40+i%10*28,99+Math.floor(i/10)*28,24,24,cells[i]||q[0]),16*i))+times(percent.length,i=>{const y=130+44*i;return box(350,y-17,17,17,colors[i])+text(378,y,percent[i][0].slice(0,11),19)+text(593,y,percent[i][1]+'%',19,muted,'end')}),percent.map(a=>a.join(' ')+'%').join(', '))
 const range=a=>a.length?a[0].date+' / '+a.at(-1).date:'No active days'
-let grid=title('Contribution streak')+text(40,103,days[0].date+' / '+days.at(-1).date,21,muted)
-cal.weeks.forEach((w,x)=>w.contributionDays.forEach(d=>{const tile=color=>box(40+x*16,146+d.weekday*16,13,13,color,2),k=best.indexOf(d);grid+=anim(tile(q[['NONE','FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'].indexOf(d.contributionLevel)]),x*17);if(k>=0)grid+=anim(tile(ink),1050+Math.floor(1600*k/best.length),'glow')}))
-await card('streak',1280,320,grid+text(936,60,cal.totalContributions+' contributions',23)+text(936,124,'Current  '+run.length+' days',23,q[4])+text(936,158,range(run),19,muted)+text(936,222,'Longest  '+best.length+' days',23,q[4])+text(936,256,range(best),19,muted),'Contributions '+cal.totalContributions+', current streak '+run.length+', longest '+best.length)
+const greens=(dark?'18232E 0E4429 006D32 26A641 39D353':'E5EDF2 9BE9A8 40C463 30A14E 216E39').split(' ').map(v=>'#'+v)
+const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+const step=21, left=95,top=138
+let grid=box(39,38,16,16,greens[4])+text(72,57,cal.totalContributions.toLocaleString('en-US')+' contributions in the last year',29)+text(1238,54,range(days),21,muted,'end')
+let lastMonthX=-5
+cal.weeks.forEach((w,x)=>{
+  const first=w.contributionDays.find(d=>d.date.endsWith('-01'))
+  if(first&&x-lastMonthX>=3&&x<cal.weeks.length-1){
+    grid+=text(left+x*step,115,months[Number(first.date.slice(5,7))-1],19,muted)
+    lastMonthX=x
+  }
+  for(const d of w.contributionDays){
+    const level=['NONE','FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'].indexOf(d.contributionLevel)
+    const k=best.indexOf(d),xx=left+x*step,yy=top+d.weekday*step
+    const tile=box(xx,yy,17,17,greens[Math.max(level,0)],4)
+    grid+=anim(tile,x*21+d.weekday*12)
+    if(k>=0)grid+=anim(box(xx+4,yy+4,9,9,dark?'#BBF7D0':'#073D2B',2),1300+Math.floor(k*1400/best.length),'glow')
+  }
+})
+;['Mon','Wed','Fri'].forEach((s,i)=>grid+=text(38,top+36+42*i,s,19,muted))
+grid+=box(40,316,1200,1,edge)+text(40,363,'Current',21,muted)+text(152,364,run.length+' days',26,q[4])+text(40,396,range(run),18,muted)+text(406,363,'Longest',21,muted)+text(518,364,best.length+' days',26,q[4])+text(406,396,range(best),18,muted)
+grid+=text(992,364,'Less',19,muted)+times(5,i=>box(1054+i*23,348,18,18,greens[i],4))+text(1180,364,'More',19,muted)
+await card('streak',1280,432,grid,'Contributions '+cal.totalContributions+', current streak '+run.length+', longest '+best.length)
 await card('projects',1280,92,title('Selected projects')+anim(times(8,i=>box(1012+28*i,34,21,21,q[1+i%4])),200),'Selected projects')
 for(const [i,p] of projects.entries()){
 const desc=({tracking_sys:'Connect social activity to leads and sales.',Gymak:'Log workouts and track strength over time.'})[p.name]||p.description||('Explore the source code for '+p.name+'.')
