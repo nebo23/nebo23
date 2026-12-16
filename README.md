@@ -1,12 +1,12 @@
-<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/header-light.svg"><img width="100%" alt="Nabil Ahmed | Full-stack developer in Egypt" src="profile/cards/header-dark.svg"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/portrait-light.svg"><img width="100%" alt="Nabil Ahmed | Full-stack developer in Egypt" src="profile/cards/portrait-dark.svg"></picture>
 
 <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/about-light.svg"><img width="100%" alt="Build social analytics and revenue attribution / Explore backend architecture and web security / Track workouts with Gymak / Make AI education accessible in Arabic with Ghawy" src="profile/cards/about-dark.svg"></picture>
 
 <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg"><img width="100%" alt="Python, FastAPI, PostgreSQL, React, Docker, Nginx, Linux, Git" src="profile/cards/stack-dark.svg"></picture>
 
-<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg"><img width="49%" alt="Commits 908, PRs 75, Issues 0, Stars 0, Repos 5" src="profile/cards/stats-dark.svg"></picture> <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg"><img width="49%" alt="Python 73%, TypeScript 25%, JavaScript 2%" src="profile/cards/languages-dark.svg"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg"><img width="49%" alt="Commits 909, PRs 75, Issues 0, Stars 0, Repos 5" src="profile/cards/stats-dark.svg"></picture> <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg"><img width="49%" alt="Python 73%, TypeScript 25%, JavaScript 2%" src="profile/cards/languages-dark.svg"></picture>
 
-<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg"><img width="100%" alt="Contributions 988, current streak 6, longest 7" src="profile/cards/streak-dark.svg"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg"><img width="100%" alt="Contributions 989, current streak 6, longest 7" src="profile/cards/streak-dark.svg"></picture>
 
 <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/projects-light.svg"><img width="100%" alt="Selected projects" src="profile/cards/projects-dark.svg"></picture>
 
