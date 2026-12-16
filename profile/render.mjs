@@ -3,20 +3,22 @@ import {createHash} from 'node:crypto'
 import subset from 'subset-font'
 import * as icons from 'simple-icons'
 import {createRequire} from 'node:module'
-import sharp from 'sharp'
-// Preserve the multicolour Devicon artwork inside the SVG for offline rendering.
-const savedStack='cards/ruby-stack-dark.svg'
-const cachedLogos=fs.existsSync(savedStack)?[...fs.readFileSync(savedStack,'utf8').matchAll(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g)].map(m=>m[1]):[]
+// Embed the original Devicon vector paths directly in each stack card.
+const savedStack='cards/ruby-brand-stack-dark.svg'
+const cachedLogos=fs.existsSync(savedStack)?[...fs.readFileSync(savedStack,'utf8').matchAll(/<!--art-->([\s\S]*?)<!--endart-->/g)].map(m=>m[1]):[]
 const artwork=['python','postgresql','linux']
 const logos=cachedLogos.length===3?cachedLogos:await Promise.all(artwork.map(async name=>{
   const url='https://raw.githubusercontent.com/devicons/devicon/v2.16.0/icons/'+name+'/'+name+'-original.svg'
   const image=await fetch(url)
   if(!image.ok)throw Error(name+' logo: '+image.status)
-  return (await sharp(Buffer.from(await image.arrayBuffer()),{density:240}).resize(192,192,{fit:'contain',background:'#00000000'}).png().toBuffer()).toString('base64')
+  const svg=await image.text()
+  const body=svg.slice(svg.indexOf('>',svg.indexOf('<svg'))+1,svg.lastIndexOf('</svg>'))
+  if(!body.includes('<path')||/<script|<image|<foreignObject|onload=/i.test(body))throw Error('Invalid artwork: '+name)
+  return body.replaceAll('id="','id="'+name+'-').replaceAll('url(#','url(#'+name+'-').replaceAll('href="#','href="#'+name+'-')
 }))
 function brand(i,x){
   const j=[0,2,6].indexOf(i)
-  if(j>=0)return '<image x="'+(x+40)+'" y="106" width="56" height="56" href="data:image/png;base64,'+logos[j]+'"/>'
+  if(j>=0)return '<g transform="translate('+(x+40)+' 106) scale(0.4375)"><!--art-->'+logos[j]+'<!--endart--></g>'
   const logo=icons['si'+['Python','Fastapi','Postgresql','React','Docker','Nginx','Linux','Git'][i]]
   const path='<path fill="#'+logo.hex+'" d="'+logo.path+'"/>'
   const base=i===1?'<circle cx="12" cy="12" r="11" fill="white"/>':i===5?'<rect x="5" y="4" width="14" height="16" fill="white"/>':''
@@ -103,8 +105,9 @@ const data=await subset(font,chars,{targetFormat:'woff2'})
 const style='@font-face{font-family:JB;src:url(data:font/woff2;base64,'+data.toString('base64')+') format("woff2")}text{font-family:JB,monospace}g[style]{transform-box:fill-box;transform-origin:center;animation-duration:12s;animation-iteration-count:infinite;animation-fill-mode:backwards}@keyframes pop{0%,94%,100%{opacity:0;transform:scale(.2)}4%,85%{opacity:1;transform:scale(1)}}@keyframes flip{0%,95%,100%{opacity:0;transform:scaleX(0)}6%,86%{opacity:1;transform:scaleX(1)}}@keyframes drop{0%,95%,100%{opacity:0;transform:translateY(-32px)}4%,85%{opacity:1;transform:translateY(0)}}@keyframes glow{0%,94%,100%{opacity:0}5%,86%{opacity:1}12%{filter:brightness(1.8)}18%{filter:brightness(1)}}@media(prefers-reduced-motion:reduce){g[style]{animation:none!important}}'
 fs.rmSync('cards/'+id+'-'+mode+'.svg',{force:true})
 fs.rmSync('cards/ocean-'+id+'-'+mode+'.svg',{force:true})
+if(id==='stack'){fs.rmSync('cards/ruby-stack-'+mode+'.svg',{force:true});id='brand-stack'}
 id='ruby-'+id
-const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><title>'+esc(alt)+'</title><style>'+style+'</style><rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'" rx="24" fill="'+bg+'" stroke="'+edge+'" stroke-width="2"/>'+body+'</svg>'
+const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><title>'+esc(alt)+'</title><style>'+style+'</style><rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'" rx="24" fill="'+bg+'" stroke="'+edge+'" stroke-width="2"/>'+body+'</svg>'
 fs.writeFileSync('cards/'+id+'-'+mode+'.svg',svg)
 const width=w===1280?100:w===630?49:23
 const path='profile/cards/'+id+'-'
