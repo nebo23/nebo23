@@ -4,7 +4,7 @@ import subset from 'subset-font'
 import * as icons from 'simple-icons'
 import {createRequire} from 'node:module'
 // Embed the original Devicon vector paths directly in each stack card.
-const savedStack=fs.existsSync('cards/studio-brand-stack-dark.svg')?'cards/studio-brand-stack-dark.svg':'cards/ruby-brand-stack-dark.svg'
+const savedStack=fs.existsSync('cards/studio-refined-brand-stack-dark.svg')?'cards/studio-refined-brand-stack-dark.svg':fs.existsSync('cards/studio-brand-stack-dark.svg')?'cards/studio-brand-stack-dark.svg':'cards/ruby-brand-stack-dark.svg'
 const cachedLogos=fs.existsSync(savedStack)?[...fs.readFileSync(savedStack,'utf8').matchAll(/<!--art-->([\s\S]*?)<!--endart-->/g)].map(m=>m[1]):[]
 const artwork=['python','postgresql','linux']
 const logos=cachedLogos.length===3?cachedLogos:await Promise.all(artwork.map(async name=>{
@@ -92,14 +92,15 @@ for(const mode of ['dark','light'])fs.rmSync('cards/header-'+mode+'.svg',{force:
 // Render the channel artwork once for both themes at twice the display resolution.
 import sharp from 'sharp'
 fs.rmSync('cards/channel.webp',{force:true})
+fs.rmSync('cards/channel-art.webp',{force:true})
 const overlay=Buffer.from(`<svg width="2560" height="480" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="shade"><stop stop-color="#08070D"/><stop offset=".38" stop-color="#08070D" stop-opacity="0.08"/><stop offset=".65" stop-color="#08070D" stop-opacity="0"/><stop offset="1" stop-color="#08070D" stop-opacity=".9"/></linearGradient></defs>
 <rect width="2560" height="480" fill="url(#shade)"/>
 <g fill="white" font-family="DejaVu Sans,sans-serif">
-<rect x="2014" y="183" width="466" height="112" rx="56" fill="#110F13" stroke="#FCF4F2" stroke-width="3"/>
-<text x="2072" y="257" font-size="48">View channel</text><path d="M2406 254L2436 224M2406 224H2436V254" fill="none" stroke="#ff626a" stroke-width="7"/></g></svg>`)
+<rect x="2180" y="40" width="338" height="80" rx="40" fill="#090A10" fill-opacity=".84" stroke="#FFFFFF" stroke-opacity=".65" stroke-width="2"/>
+<text x="2214" y="93" font-size="36">View channel</text><path d="M2462 91L2484 69M2462 69H2484V91" stroke="#FF626A" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="5"/></g></svg>`)
 const mask=Buffer.from('<svg width="2560" height="480" xmlns="http://www.w3.org/2000/svg"><rect width="2560" height="480" rx="48" fill="white"/></svg>')
-await sharp('../youtube_banner_full_bleed_2560x1440.png').extract({left:0,top:442,width:2560,height:480}).composite([{input:overlay},{input:mask,blend:'dest-in'}]).webp({quality:93}).toFile('cards/channel-art.webp')
+await sharp('../youtube_banner_full_bleed_2560x1440.png').extract({left:0,top:442,width:2560,height:480}).composite([{input:overlay},{input:mask,blend:'dest-in'}]).webp({quality:93}).toFile('cards/channel-corner.webp')
 let readme='',preview=''
 for(const dark of [true,false]){
 const mode=dark?'dark':'light'
@@ -122,6 +123,10 @@ if(['link1','projects'].includes(id)){
   fs.rmSync('cards/studio-'+id+'-'+mode+'.svg',{force:true})
   id='nav-'+id
 }
+if(id==='brand-stack'||/^(nav-)?link[0-3]$/.test(id)){
+  fs.rmSync('cards/studio-'+id+'-'+mode+'.svg',{force:true})
+  id='refined-'+id
+}
 id='studio-'+id
 const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><title>'+esc(alt)+'</title><style>'+style+'</style><rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'" rx="24" fill="'+bg+'" stroke="'+edge+'" stroke-width="2"/>'+body+'</svg>'
 fs.writeFileSync('cards/'+id+'-'+mode+'.svg',svg)
@@ -137,7 +142,16 @@ const letters=[[17,25,25,21,19,19,17],[14,17,17,31,17,17,17],[30,17,17,30,17,17,
 hero+=text(448,80,'Nabil Ahmed',29,ink)+text(1220,80,'@nebo23',24,muted,'end')
 hero+=times(203,i=>{const x=i%29,y=Math.floor(i/29),on=x%6<5&&(letters[Math.floor(x/6)][y]&(16>>(x%6))),tile=color=>box(448+x*26.8,114+y*26.8,23,23,color,4);return tile(q[(i*293%97)%7<2?1:0])+ (on?anim(tile(q[4]),500+48*x,'glow'):'')})
 await card('portrait',1280,420,hero+anim(text(448,357,'Full-stack developer',30)+text(1220,357,'APIs / Computer vision',23,muted,'end'),1400),'Nabil Ahmed | Full-stack developer | APIs and computer vision')
-for(const [i,[name,url,id]] of links.entries())await card('link'+i,300,95,anim((id==='Youtube'?box(32,33,43,30,'#FF0033',8)+'<path fill="white" d="M49 40L62 48L49 56Z"/>':icon(id,39,30,34))+text(94,57,name,26),190*i,'flip'),name,url,i===3)
+function socialMark(id){
+  if(id==='Instagram')return '<defs><linearGradient id="ig" x1="0" y1="1" x2="0.8" y2="0"><stop stop-color="#FFCA55"/><stop offset=".46" stop-color="#FF355B"/><stop offset="1" stop-color="#9338EF"/></linearGradient></defs>'+box(26,27,42,42,'url(#ig)',12)+'<g fill="none" stroke="white" stroke-width="2.8"><rect x="33" y="34" width="28" height="28" rx="8"/><circle cx="47" cy="48" r="6.7"/></g><circle cx="55.5" cy="39.5" r="1.9" fill="white"/>'
+  if(id==='Youtube')return box(23,31,48,34,'#FF0033',10)+'<path fill="white" d="M42 40L56 48L42 56Z"/>'
+  if(id==='Linkedin')return box(26,27,42,42,'#0A66C2',8)+icon(id,31,32,32).replace(q[4],'#FFFFFF')
+  return box(26,27,42,42,'#C52B41',12)+'<g fill="none" stroke="white" stroke-width="2.2"><circle cx="47" cy="48" r="14"/><ellipse cx="47" cy="48" rx="6.5" ry="14"/><path d="M33 48H61M36 40H58M36 56H58"/></g>'
+}
+for(const [i,[name,url,id]] of links.entries()){
+  const arrowMark='<path d="M257 55L272 40M257 40H272V55" stroke="'+muted+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+  await card('link'+i,300,95,anim(socialMark(id),140*i,'flip')+text(87,57,name,25)+arrowMark,name,url,i===3)
+}
 const accent=dark?'#FF646A':'#AC1826'
 const surface=dark?'#21181C':'#F8E9E6'
 const line=(d,color=accent,width=4)=>'<path d="'+d+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round" fill="none"/>'
@@ -161,11 +175,11 @@ for(const [i,p] of projects.entries()){
   const body='<g transform="translate(34 31)">'+illustration(p.name)+'</g>'+text(193,63,'0'+(i+1)+' / '+kind,21,accent)+text(193,111,name,33)+arrow(568,43)+text(36,186,a,24)+text(36,221,b,24)+box(36,249,558,1,edge)+box(37,278,14,14,p.primaryLanguage?.color||accent,7)+text(65,291,tools,21,muted)+text(590,291,'/'+p.name,19,muted,'end')
   await card('project'+i,630,320,body,name+' | '+a+' '+b,home+'/'+p.name,i%2===1)
 }
-if(dark)readme+='<a href="https://www.youtube.com/@nabil.ahmed1"><img width="100%" src="profile/cards/channel-art.webp" alt="Watch Nabil Ahmed on YouTube"></a>\n\n'
-html+='<img width="100%" src="cards/channel-art.webp"><br>'
+if(dark)readme+='<a href="https://www.youtube.com/@nabil.ahmed1"><img width="100%" src="profile/cards/channel-corner.webp" alt="Watch Nabil Ahmed on YouTube"></a>\n\n'
+html+='<img width="100%" src="cards/channel-corner.webp"><br>'
 await card('about',1280,221,title('Beyond the code')+text(1232,54,'ghawy.ai',23,accent,'end')+text(40,116,'I build learning tools for Arabic speakers.',30)+text(40,172,'Ghawy teaches AI and automation in Arabic through hands-on lessons.',26,muted)+arrow(1208,147),'Explore Ghawy, an Arabic platform for AI and automation.', 'https://ghawy.ai')
 const stack=['Python','FastAPI','PostgreSQL','React','Docker','Nginx','Linux','Git']
-await card('stack',1280,261,title('Tech stack')+times(8,i=>{const x=40+i*152;return anim(box(x,89,136,136,dark?'#21191C':'#FFFFFF',14)+brand(i,x)+text(x+68,201,stack[i],19,ink,'middle'),190*i,'flip')}),stack.join(', '))
+await card('stack',1280,261,title('Tech stack')+times(8,i=>{const x=40+i*152;return anim(box(x,86,136,141,edge,20)+box(x+1.5,87.5,133,138,dark?'#19181E':'#FFFFFF',19)+'<g transform="translate('+(x+68)+' 137) scale('+[1,1,1,1.06,1.17,1.02,1.05,.96][i]+') translate('+(-x-68)+' -134)">'+brand(i,x)+'</g>'+text(x+68,204,stack[i],19,ink,'middle'),190*i,'flip')}),stack.join(', '))
 const stats=[c.totalCommitContributions,c.totalPullRequestContributions,c.totalIssueContributions,r.nodes.reduce((a,b)=>a+b.stargazerCount,0),r.totalCount],labels=['Commits','PRs','Issues','Stars','Repos']
 await card('stats',630,420,title('GitHub stats')+text(40,90,'Past year / lifetime stars and repos',20,muted)+times(5,i=>{const n=Math.ceil(10*Math.log1p(stats[i])/Math.log1p(Math.max(...stats))),x=90+112*i;return times(10,j=>box(x-34,329-j*20,68,16,q[0])+(j<n?anim(box(x-34,329-j*20,68,16,q[2+Math.floor(j/4)]),i*135+j*105,'drop'):''))+anim(text(x,332-n*20,stats[i],25,ink,'middle'),n*105+i*135)+text(x,385,labels[i],20,muted,'middle')}),stats.map((v,i)=>labels[i]+' '+v).join(', '),'',false)
 const colors=[q[3],q[4],dark?'#B39AFB':'#7654C4','#D7A843',muted,ink],cells=percent.flatMap(([,n],i)=>Array(n).fill(colors[i]))
