@@ -2,11 +2,11 @@
 
 <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/ruby-about-light.svg"><img width="100%" alt="Build social analytics and revenue attribution / Explore backend architecture and web security / Track workouts with Gymak / Make AI education accessible in Arabic with Ghawy" src="profile/cards/ruby-about-dark.svg"></picture>
 
-<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/ruby-stack-light.svg"><img width="100%" alt="Python, FastAPI, PostgreSQL, React, Docker, Nginx, Linux, Git" src="profile/cards/ruby-stack-dark.svg"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/ruby-brand-stack-light.svg"><img width="100%" alt="Python, FastAPI, PostgreSQL, React, Docker, Nginx, Linux, Git" src="profile/cards/ruby-brand-stack-dark.svg"></picture>
 
-<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/ruby-stats-light.svg"><img width="49%" alt="Commits 911, PRs 75, Issues 0, Stars 0, Repos 5" src="profile/cards/ruby-stats-dark.svg"></picture> <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/ruby-languages-light.svg"><img width="49%" alt="Python 73%, TypeScript 25%, JavaScript 2%" src="profile/cards/ruby-languages-dark.svg"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/ruby-stats-light.svg"><img width="49%" alt="Commits 912, PRs 75, Issues 0, Stars 0, Repos 5" src="profile/cards/ruby-stats-dark.svg"></picture> <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/ruby-languages-light.svg"><img width="49%" alt="Python 73%, TypeScript 25%, JavaScript 2%" src="profile/cards/ruby-languages-dark.svg"></picture>
 
-<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/ruby-streak-light.svg"><img width="100%" alt="Contributions 991, current streak 6, longest 7" src="profile/cards/ruby-streak-dark.svg"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/ruby-streak-light.svg"><img width="100%" alt="Contributions 992, current streak 6, longest 7" src="profile/cards/ruby-streak-dark.svg"></picture>
 
 <picture><source media="(prefers-color-scheme: light)" srcset="profile/cards/ruby-projects-light.svg"><img width="100%" alt="Selected projects" src="profile/cards/ruby-projects-dark.svg"></picture>
 
