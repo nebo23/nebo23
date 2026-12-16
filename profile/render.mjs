@@ -84,7 +84,7 @@ const cal=c.contributionCalendar,days=cal.weeks.flatMap(w=>w.contributionDays)
 let best=[],run=[]
 for(const d of days){if(d.contributionCount)run.push(d);else run=[];if(run.length>best.length)best=run.slice()}
 if(!days.at(-1).contributionCount)for(let i=days.length-2;i>=0&&days[i].contributionCount;i--)run.unshift(days[i])
-const links=[['Instagram','https://instagram.com/znabilx','Instagram'],['GitHub',home+'?tab=repositories','Github'],['Ghawy','https://ghawy.ai','Globe'],['LinkedIn','https://www.linkedin.com/in/nabilahmedx/','Linkedin']]
+const links=[['Instagram','https://instagram.com/znabilx','Instagram'],['YouTube','https://www.youtube.com/@nabil.ahmed1','Youtube'],['Ghawy','https://ghawy.ai','Globe'],['LinkedIn','https://www.linkedin.com/in/nabilahmedx/','Linkedin']]
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const times=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 fs.mkdirSync('cards',{recursive:true})
@@ -107,6 +107,10 @@ fs.rmSync('cards/'+id+'-'+mode+'.svg',{force:true})
 fs.rmSync('cards/ocean-'+id+'-'+mode+'.svg',{force:true})
 if(id==='stack'){fs.rmSync('cards/ruby-stack-'+mode+'.svg',{force:true});id='brand-stack'}
 fs.rmSync('cards/ruby-'+id+'-'+mode+'.svg',{force:true})
+if(['link1','projects'].includes(id)){
+  fs.rmSync('cards/studio-'+id+'-'+mode+'.svg',{force:true})
+  id='nav-'+id
+}
 id='studio-'+id
 const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><title>'+esc(alt)+'</title><style>'+style+'</style><rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'" rx="24" fill="'+bg+'" stroke="'+edge+'" stroke-width="2"/>'+body+'</svg>'
 fs.writeFileSync('cards/'+id+'-'+mode+'.svg',svg)
@@ -122,7 +126,7 @@ const letters=[[17,25,25,21,19,19,17],[14,17,17,31,17,17,17],[30,17,17,30,17,17,
 hero+=text(448,80,'Nabil Ahmed',29,ink)+text(1220,80,'@nebo23',24,muted,'end')
 hero+=times(203,i=>{const x=i%29,y=Math.floor(i/29),on=x%6<5&&(letters[Math.floor(x/6)][y]&(16>>(x%6))),tile=color=>box(448+x*26.8,114+y*26.8,23,23,color,4);return tile(q[(i*293%97)%7<2?1:0])+ (on?anim(tile(q[4]),500+48*x,'glow'):'')})
 await card('portrait',1280,420,hero+anim(text(448,357,'Full-stack developer',30)+text(1220,357,'APIs / Computer vision',23,muted,'end'),1400),'Nabil Ahmed | Full-stack developer | APIs and computer vision')
-for(const [i,[name,url,id]] of links.entries())await card('link'+i,300,95,anim(icon(id,39,30,34)+text(94,57,name,26),190*i,'flip'),name,url,i===3)
+for(const [i,[name,url,id]] of links.entries())await card('link'+i,300,95,anim((id==='Youtube'?box(32,33,43,30,'#FF0033',8)+'<path fill="white" d="M49 40L62 48L49 56Z"/>':icon(id,39,30,34))+text(94,57,name,26),190*i,'flip'),name,url,i===3)
 const accent=dark?'#FF646A':'#AC1826'
 const surface=dark?'#21181C':'#F8E9E6'
 const line=(d,color=accent,width=4)=>'<path d="'+d+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round" fill="none"/>'
@@ -140,7 +144,7 @@ function illustration(id){
   if(id==='Gymak')return frame+line('M15 53H119',ink,7)+times(4,i=>anim(box([24,41,80,97][i],i===0||i===3?32:21,13,i===0||i===3?42:64,accent,5),i*160,'drop'))
   return frame+times(35,i=>anim(box(20+i%7*14,20+Math.floor(i/7)*14,11,11,['0110110','1111111','1111111','0111110','0001000'][Math.floor(i/7)][i%7]==='1'?accent:q[1],2),i*32))
 }
-await card('projects',1280,88,title('Selected work')+text(1235,55,'04  /  PUBLIC REPOSITORIES',20,muted,'end'),'Selected work')
+await card('projects',1280,88,title('Selected work')+text(1190,55,'All repositories',24,accent,'end')+arrow(1212,33),'Selected work | Browse all repositories',home+'?tab=repositories')
 for(const [i,p] of projects.entries()){
   const [name,kind,a,b,tools]=feature[p.name]||[p.name,'Repository','View source on GitHub.','',p.primaryLanguage?.name||'Source']
   const body='<g transform="translate(34 31)">'+illustration(p.name)+'</g>'+text(193,63,'0'+(i+1)+' / '+kind,21,accent)+text(193,111,name,33)+arrow(568,43)+text(36,186,a,24)+text(36,221,b,24)+box(36,249,558,1,edge)+box(37,278,14,14,p.primaryLanguage?.color||accent,7)+text(65,291,tools,21,muted)+text(590,291,'/'+p.name,19,muted,'end')
