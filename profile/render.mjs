@@ -1,0 +1,82 @@
+import fs from 'node:fs'
+import {createHash} from 'node:crypto'
+import sharp from 'sharp'
+import subset from 'subset-font'
+import * as icons from 'simple-icons'
+import {createRequire} from 'node:module'
+const font=fs.readFileSync(createRequire(import.meta.url).resolve('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2'))
+const user='nebo23', home='https://github.com/'+user
+const response=await fetch('https://api.github.com/graphql',{method:'POST',headers:{Authorization:'Bearer '+process.env.GH_TOKEN},body:JSON.stringify({query:
+'{user(login:"nebo23"){avatarUrl contributionsCollection{totalCommitContributions totalIssueContributions totalPullRequestContributions contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel weekday}}}} repositories(first:100,privacy:PUBLIC,isFork:false,ownerAffiliations:[OWNER],orderBy:{field:PUSHED_AT,direction:DESC}){totalCount nodes{name description pushedAt stargazerCount primaryLanguage{name color} languages(first:50,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}}}'})})
+const result=await response.json()
+if(result.errors)throw Error(result.errors[0].message)
+const {avatarUrl,contributionsCollection:c,repositories:r}=result.data.user
+const pixels=await sharp(Buffer.from(await (await fetch(avatarUrl)).arrayBuffer())).resize(40,40).removeAlpha().greyscale().normalise().raw().toBuffer()
+const projects=['tracking_sys','Gymak','vboard','login'].map(name=>r.nodes.find(p=>p.name===name)).filter(Boolean)
+for(const repo of r.nodes)if(projects.length<4&&!projects.includes(repo))projects.push(repo)
+const bytes=new Map()
+for(const p of r.nodes)for(const {size,node} of p.languages.edges)bytes.set(node.name,(bytes.get(node.name)||0)+size)
+const langs=[...bytes].sort((a,b)=>b[1]-a[1]),sum=langs.reduce((a,b)=>a+b[1],0)
+if(langs.length>6)langs.push(['Other',langs.splice(5).reduce((a,b)=>a+b[1],0)])
+let acc=0
+const percent=langs.map(([name,n])=>{const start=Math.round(acc);acc+=100*n/sum;return [name,Math.round(acc)-start]}).filter(x=>x[1])
+const cal=c.contributionCalendar,days=cal.weeks.flatMap(w=>w.contributionDays)
+let best=[],run=[]
+for(const d of days){if(d.contributionCount)run.push(d);else run=[];if(run.length>best.length)best=run.slice()}
+if(!days.at(-1).contributionCount)for(let i=days.length-2;i>=0&&days[i].contributionCount;i--)run.unshift(days[i])
+const links=[['Instagram','https://instagram.com/znabilx','Instagram'],['GitHub',home,'Github'],['Ghawy','https://ghawy.ai','Globe'],['Projects',home+'?tab=repositories','Git']]
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const times=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+fs.mkdirSync('cards',{recursive:true})
+let readme='',preview=''
+for(const dark of [true,false]){
+const mode=dark?'dark':'light'
+const [bg,edge,ink,muted,...q]=(dark?'140A0B 2E1A1C FBF3EC A98F8B 24100F 5A0D12 9A1218 E1141A FF5A5E':'FBF3EC EAD3CC 1E0B0C 7A5E5A F1E2DD F7C6BF F08A80 E1141A 9A0B10').split(' ').map(x=>'#'+x)
+const text=(x,y,v,size=24,color=ink,anchor='start')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'">'+esc(v)+'</text>'
+const box=(x,y,w,h,color,r=3)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+color+'"/>'
+const anim=(html,delay=0,type='pop')=>'<g style="animation-name:'+type+';animation-delay:'+delay+'ms">'+html+'</g>'
+const title=v=>box(40,37,15,15,q[3])+text(70,55,v,26)
+const icon=(id,x,y,size)=>'<g transform="translate('+x+' '+y+') scale('+size/24+')" fill="'+q[4]+'">'+(icons['si'+id]?'<path d="'+icons['si'+id].path+'"/>':'<path fill="none" stroke="'+q[4]+'" d="M2 12h20M12 2a10 10 0 1 0 .01 0M12 2q-9 10 0 20q9-10 0-20"/>')+'</g>'
+let html=''
+async function card(id,w,h,body,alt,url='',end=true){
+const chars=body.replace(/<[^>]*>/g,'').replaceAll('&amp;','&').replaceAll('&gt;','>').replaceAll('&lt;','<')
+const data=await subset(font,chars,{targetFormat:'woff2'})
+const style='@font-face{font-family:JB;src:url(data:font/woff2;base64,'+data.toString('base64')+') format("woff2")}text{font-family:JB,monospace}g[style]{transform-box:fill-box;transform-origin:center;animation-duration:12s;animation-iteration-count:infinite;animation-fill-mode:backwards}@keyframes pop{0%,94%,100%{opacity:0;transform:scale(.2)}4%,85%{opacity:1;transform:scale(1)}}@keyframes flip{0%,95%,100%{opacity:0;transform:scaleX(0)}6%,86%{opacity:1;transform:scaleX(1)}}@keyframes drop{0%,95%,100%{opacity:0;transform:translateY(-32px)}4%,85%{opacity:1;transform:translateY(0)}}@keyframes glow{0%,94%,100%{opacity:0}5%,86%{opacity:1}12%{filter:brightness(1.8)}18%{filter:brightness(1)}}@media(prefers-reduced-motion:reduce){g[style]{animation:none!important}}'
+const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><title>'+esc(alt)+'</title><style>'+style+'</style><rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'" rx="24" fill="'+bg+'" stroke="'+edge+'" stroke-width="2"/>'+body+'</svg>'
+fs.writeFileSync('cards/'+id+'-'+mode+'.svg',svg)
+const width=w===1280?100:w===630?49:23
+const path='profile/cards/'+id+'-'
+const wrap=s=>url?'<a href="'+url+'">'+s+'</a>':s
+if(dark)readme+=wrap('<picture><source media="(prefers-color-scheme: light)" srcset="'+path+'light.svg"><img width="'+width+'%" alt="'+esc(alt)+'" src="'+path+'dark.svg"></picture>')+(end?'\n\n':' ')
+html+=wrap('<img width="'+width+'%" src="cards/'+id+'-'+mode+'.svg">')+(end?'<br>':' ')
+}
+const tones=(dark?'24100F 470F10 781116 B7181C E93438 FF7773 FFC9BA':'F1E2DD F9BBB3 F28076 E94140 BE1217 850D13 46090B').split(' ')
+let hero=times(1600,i=>{const x=i%40,y=Math.floor(i/40),v=pixels[i];return anim(box(40+8.5*x,40+8.5*y,7.4,7.4,'#'+tones[Math.round((255-v)*6/255)],1.4),14*(x+y))})
+const letters=[[17,25,25,21,19,19,17],[14,17,17,31,17,17,17],[30,17,17,30,17,17,30],[31,4,4,4,4,4,31],[16,16,16,16,16,16,31]]
+hero+=text(448,80,'@nebo23  /  Nabil Ahmed',24,muted)
+hero+=times(203,i=>{const x=i%29,y=Math.floor(i/29),on=x%6<5&&(letters[Math.floor(x/6)][y]&(16>>(x%6))),tile=color=>box(448+x*26.8,114+y*26.8,23,23,color,4);return tile(q[(i*293%97)%7<2?1:0])+ (on?anim(tile(q[4]),500+48*x,'glow'):'')})
+await card('header',1280,420,hero+anim(text(448,357,'Full-stack developer',30)+text(1220,357,'Egypt',26,muted,'end'),1400),'Nabil Ahmed | Full-stack developer in Egypt')
+const messages=['Build social analytics and revenue attribution','Explore backend architecture and web security','Track workouts with Gymak','Make AI education accessible in Arabic with Ghawy']
+await card('about',1280,344,title('git log --graph')+times(4,i=>{const y=118+i*59,m=messages[i];return anim((i?box(48,y-65,4,59,q[2]):'')+box(41,y-17,18,18,q[4])+text(85,y,createHash('sha1').update(m).digest('hex').slice(0,7),23,q[4])+text(213,y,(i?'':'(HEAD -> main) ')+m,23)+text(1230,y,['2026-12-15','2026-12-11','2026-12','2026'][i],21,muted,'end'),380*i,'drop')}),messages.join(' / '))
+const stack=['Python','FastAPI','PostgreSQL','React','Docker','Nginx','Linux','Git']
+await card('stack',1280,261,title('Tech stack')+times(8,i=>{const x=40+i*152;return anim(box(x,89,136,136,q[0],14)+icon(['Python','Fastapi','Postgresql','React','Docker','Nginx','Linux','Git'][i],x+43,110,50)+text(x+68,201,stack[i],19,ink,'middle'),190*i,'flip')}),stack.join(', '))
+const stats=[c.totalCommitContributions,c.totalPullRequestContributions,c.totalIssueContributions,r.nodes.reduce((a,b)=>a+b.stargazerCount,0),r.totalCount],labels=['Commits','PRs','Issues','Stars','Repos']
+await card('stats',630,420,title('GitHub stats')+text(40,90,'12 months / stars and repos all-time',20,muted)+times(5,i=>{const n=Math.ceil(10*Math.log1p(stats[i])/Math.log1p(Math.max(...stats))),x=90+112*i;return times(10,j=>box(x-34,329-j*20,68,16,q[0])+(j<n?anim(box(x-34,329-j*20,68,16,q[2+Math.floor(j/4)]),i*135+j*105,'drop'):''))+anim(text(x,332-n*20,stats[i],25,ink,'middle'),n*105+i*135)+text(x,385,labels[i],20,muted,'middle')}),stats.map((v,i)=>labels[i]+' '+v).join(', '),'',false)
+const colors=[q[4],q[3],q[2],dark?'#FFAC98':'#EB8472',muted,ink],cells=percent.flatMap(([,n],i)=>Array(n).fill(colors[i]))
+await card('languages',630,420,title('Languages')+times(100,i=>anim(box(40+i%10*28,99+Math.floor(i/10)*28,24,24,cells[i]||q[0]),16*i))+times(percent.length,i=>{const y=130+44*i;return box(350,y-17,17,17,colors[i])+text(378,y,percent[i][0].slice(0,11),19)+text(593,y,percent[i][1]+'%',19,muted,'end')}),percent.map(a=>a.join(' ')+'%').join(', '))
+const range=a=>a.length?a[0].date+' / '+a.at(-1).date:'No active days'
+let grid=title('Contribution streak')+text(40,103,days[0].date+' / '+days.at(-1).date,21,muted)
+cal.weeks.forEach((w,x)=>w.contributionDays.forEach(d=>{const tile=color=>box(40+x*16,146+d.weekday*16,13,13,color,2),k=best.indexOf(d);grid+=anim(tile(q[['NONE','FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'].indexOf(d.contributionLevel)]),x*17);if(k>=0)grid+=anim(tile(ink),1050+Math.floor(1600*k/best.length),'glow')}))
+await card('streak',1280,320,grid+text(936,60,cal.totalContributions+' contributions',23)+text(936,124,'Current  '+run.length+' days',23,q[4])+text(936,158,range(run),19,muted)+text(936,222,'Longest  '+best.length+' days',23,q[4])+text(936,256,range(best),19,muted),'Contributions '+cal.totalContributions+', current streak '+run.length+', longest '+best.length)
+await card('projects',1280,92,title('Selected projects')+anim(times(8,i=>box(1012+28*i,34,21,21,q[1+i%4])),200),'Selected projects')
+for(const [i,p] of projects.entries()){
+const desc=({tracking_sys:'Connect social activity to leads and sales.',Gymak:'Log workouts and track strength over time.'})[p.name]||p.description||('Explore the source code for '+p.name+'.')
+const lines=desc.match(/.{1,42}(?:\s|$)|.{1,42}/g)
+await card('project'+i,630,235,anim(icon('Github',38,31,32)+text(86,59,p.name,30)+text(590,58,'+ ',26,q[4],'end'),150,'flip')+anim(text(38,112,lines[0],21)+text(38,142,lines[1]||'',21),510)+anim(box(40,182,16,16,p.primaryLanguage?.color||q[3],8)+text(69,197,p.primaryLanguage?.name||'Source',19)+text(590,197,p.languages.edges.slice(1,3).map(e=>'#'+e.node.name).join('  '),17,muted,'end'),880),p.name+' | '+desc,home+'/'+p.name,i%2===1)
+}
+for(const [i,[name,url,id]] of links.entries())await card('link'+i,300,95,anim(icon(id,39,30,34)+text(94,57,name,26),190*i,'flip'),name,url,i===3)
+await card('footer',1280,164,text(40,56,'$ git push origin main',25)+times(60,i=>box(40+20*i,95,16,16,q[0])+anim(box(40+20*i,95,16,16,q[2+Math.floor(i/20)]),30*i))+anim(text(1235,56,'Everything up-to-date',23,q[4],'end'),1900), 'Git push origin main. Everything up-to-date.')
+preview+='<section style="background:'+bg+';padding:20px;max-width:900px;margin:auto">'+html+'</section>'
+}
+fs.writeFileSync('../README.md',readme)
+fs.writeFileSync('preview.html','<!doctype html><meta charset="utf-8"><title>Profile preview</title>'+preview)
